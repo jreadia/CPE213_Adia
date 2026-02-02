@@ -1,0 +1,38 @@
+---
+- name: Install UFW
+  apt:
+    name: ufw
+    state: present
+
+- name: Set Default Policy to Deny Incoming
+  ufw:
+    direction: incoming
+    policy: deny
+
+- name: Allow SSH with Rate Limiting
+  ufw:
+    rule: limit
+    port: "{{ item }}"
+    proto: tcp
+  loop: "{{ allowed_ports }}"    
+# limit blocks IP if 6 connections are made in 30 seconds
+
+- name: Enable UFW
+  ufw:
+    state: enabled
+
+- name: Deny all outgoing traffic (Panic Mode)
+  ufw:
+    direction: outgoing
+    policy: deny
+  when: panic_mode
+
+- name: Restart UFW to apply changes
+  command: ufw reload
+
+- name: Block ping requests (Panic Mode)
+  ansible.posix.sysctl:
+    name: net.ipv4.icmp_echo_ignore_all
+    value: 1
+    reload: yes
+  when: panic_mode

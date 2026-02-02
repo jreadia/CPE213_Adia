@@ -1,0 +1,8 @@
+---
+- name: Apply Security Baselines
+  hosts: web_servers
+  become: yes
+
+  roles:
+    - firewall_defense # role
+    - sshd_config # added role

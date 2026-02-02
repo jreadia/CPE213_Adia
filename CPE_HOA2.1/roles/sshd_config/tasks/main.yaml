@@ -1,0 +1,24 @@
+---
+- name: Change sshd_config (Port 2222)
+  ansible.builtin.lineinfile:
+    dest: "/etc/ssh/sshd_config"
+    regexp: '^#?Port '
+    line: "Port 2222"
+
+- name: Ensure PermitRootLogin is set to no
+  ansible.builtin.lineinfile:
+    dest: "/etc/ssh/sshd_config"
+    regexp: '^#?PermitRootLogin '
+    line: "PermitRootLogin no"
+
+- name: Set MaxAuthTries to 3
+  ansible.builtin.lineinfile:
+    dest: "/etc/ssh/sshd_config"
+    regexp: '^#?MaxAuthTries '
+    line: "MaxAuthTries 3"
+
+- name: Restart ssh to apply changes
+  ansible.builtin.systemd:
+    name: ssh
+    state: restarted
+    enabled: yes
